@@ -88,6 +88,7 @@ export const toProductCards = async (
         href: `/products/${product.slug}`,
         imageUrl: image?.url ?? PLACEHOLDER_IMAGE,
         imageAlt: image?.alt || product.name,
+        hoverImageUrl: image ? mediaOf(product.images?.[1])?.url : undefined,
         label: product.name,
         category: category ?? '',
         pricePaise: variant.sellingPricePaise,

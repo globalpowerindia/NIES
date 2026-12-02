@@ -4,6 +4,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 
+import { revealStagger } from '@/components/motion/Reveal'
 import { ProductCard, type ProductCardProps } from '@/components/product/ProductCard'
 import { SectionHeading } from '@/components/sections/SectionHeading'
 import { cn } from '@/lib/utils'
@@ -80,7 +81,10 @@ export const ProductCarousel = ({
 
       <div
         ref={trackRef}
-        className="-mx-2 -my-3 flex snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto px-2 py-3 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          revealStagger,
+          '-mx-2 -my-3 flex snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto px-2 py-3 [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden',
+        )}
       >
         {products.map((product) => (
           <ProductCard

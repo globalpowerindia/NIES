@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from 'react'
 
-import styles from './product-detail.module.css'
+import styles from './reveal.module.css'
+
+/** Put on a row inside a Reveal (a carousel track, a grid) so its items arrive one after another. */
+export const revealStagger = styles.stagger
 
 /**
  * Fades a section in as it scrolls into view. Only what starts below the screen
@@ -23,6 +26,7 @@ export const Reveal = ({ children }: { children: ReactNode }) => {
       ([entry]) => {
         if (!entry.isIntersecting) return
         element.classList.remove(styles.hidden)
+        element.classList.add(styles.shown)
         observer.disconnect()
       },
       { rootMargin: '0px 0px -8% 0px' },
@@ -30,7 +34,7 @@ export const Reveal = ({ children }: { children: ReactNode }) => {
     observer.observe(element)
     return () => {
       observer.disconnect()
-      element.classList.remove(styles.hidden)
+      element.classList.remove(styles.hidden, styles.shown)
     }
   }, [])
 
