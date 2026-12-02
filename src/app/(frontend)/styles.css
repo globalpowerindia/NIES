@@ -159,6 +159,12 @@
     -webkit-font-smoothing: antialiased;
     /* Jump links stop below the sticky header (StickyHeader sets --header-h). */
     scroll-padding-top: var(--header-h, 0px);
+    /* The page still scrolls (wheel, trackpad, keys, touch); only the bar is hidden. */
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   /* Fluid scale: on laptops and up the root size follows the viewport so the
