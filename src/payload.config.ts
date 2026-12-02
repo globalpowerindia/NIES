@@ -88,6 +88,12 @@ export default buildConfig({
     meta: {
       titleSuffix: '— Global Power',
       description: 'Global Power India commerce administration',
+      // The storefront's icons (src/app/icon.png etc.), in place of Payload's own.
+      icons: [
+        { rel: 'icon', url: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/png', url: '/icon.png', sizes: '192x192' },
+        { rel: 'apple-touch-icon', url: '/apple-icon.png', sizes: '180x180' },
+      ],
     },
     components: {
       Nav: '/admin/components/Nav#Nav',

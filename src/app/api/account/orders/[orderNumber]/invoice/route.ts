@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
 import { renderToBuffer } from '@react-pdf/renderer'
 
 import { can } from '@/access/permissions'
@@ -7,6 +10,15 @@ import { getCustomerOrder } from '@/lib/storefront/account'
 import { getCurrentCustomer } from '@/lib/storefront/customer'
 import { getPayloadClient } from '@/lib/storefront/queries'
 import type { Order } from '@/payload-types'
+
+// The brand logo shipped in public/, read once per server. If it cannot be
+// read, invoices still download, just without the logo.
+let logoFile: Promise<Buffer | null> | null = null
+const invoiceLogo = () =>
+  (logoFile ??= readFile(path.join(process.cwd(), 'public/brand/logo.png')).catch((error) => {
+    console.error('Invoice logo could not be read', error)
+    return null
+  }))
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
 
@@ -47,7 +59,7 @@ export const GET = async (request: Request, { params }: { params: Promise<{ orde
   if (!invoice) return notFound()
 
   // Called as a function, not createElement: renderToBuffer is typed to take the <Document> itself. No hooks inside.
-  const pdf = await renderToBuffer(InvoiceDocument({ invoice }))
+  const pdf = await renderToBuffer(InvoiceDocument({ invoice, logo: await invoiceLogo() }))
   const filename = `Invoice-${invoice.invoiceNumber.replace(/[^\w-]/g, '_')}.pdf`
   return new Response(new Uint8Array(pdf), {
     headers: {

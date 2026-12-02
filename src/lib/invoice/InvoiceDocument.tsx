@@ -1,4 +1,4 @@
-import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import type { InvoiceData } from '@/lib/invoice/invoice-data'
 
@@ -26,6 +26,8 @@ const s = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 18 },
   title: { fontSize: 16, lineHeight: 1.2, marginBottom: 4, fontFamily: 'Helvetica-Bold', color: BLUE },
   seller: { maxWidth: 300 },
+  // The logo file is 550 × 217; height follows from the width.
+  logo: { width: 130, marginBottom: 8 },
   bold: { fontFamily: 'Helvetica-Bold' },
   muted: { color: GREY },
   meta: { alignItems: 'flex-end' },
@@ -60,13 +62,16 @@ const Total = ({ label, value, grand = false }: { label: string; value: string; 
   </View>
 )
 
-export const InvoiceDocument = ({ invoice }: { invoice: InvoiceData }) => {
+/** `logo` is a PNG; the invoice is printed without one when it is missing. */
+export const InvoiceDocument = ({ invoice, logo }: { invoice: InvoiceData; logo?: Buffer | null }) => {
   const { seller, buyer } = invoice
   return (
     <Document title={`Invoice ${invoice.invoiceNumber}`} author={seller.legalName}>
       <Page size="A4" style={s.page}>
         <View style={s.header}>
           <View style={s.seller}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- a PDF image, not an HTML <img> */}
+            {logo && <Image style={s.logo} src={{ data: logo, format: 'png' }} />}
             <Text style={s.title}>{seller.legalName}</Text>
             <Text>{seller.address}</Text>
             <Text>
