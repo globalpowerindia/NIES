@@ -4,7 +4,7 @@ import Image from 'next/image'
 import type { ContentSection } from '@/lib/storefront/product-page'
 
 import { Panel } from './Panel'
-import { Reveal } from './Reveal'
+import { Reveal } from '@/components/motion/Reveal'
 
 type RichTextData = Parameters<typeof RichText>[0]['data']
 

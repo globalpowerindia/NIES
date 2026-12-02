@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import type { CategoryTile } from '@/components/sections/CategoryZone'
 import { relId } from '@/lib/relations'
+import { Reveal } from '@/components/motion/Reveal'
 import { CategoryZone } from '@/components/sections/CategoryZone'
 import { AppPromo } from '@/components/sections/AppPromo'
 import { BannerRow, WideBanner } from '@/components/sections/Banner'
@@ -220,8 +221,13 @@ export const HomeSections = async ({ payload, sections }: { payload: Payload; se
               staysWithPrevious(visible, index) && '-mt-3 md:-mt-12',
             )}
           >
-            {node}
-            {index === recentlyViewedAfter && <RecentlyViewed />}
+            {/* Reveal leaves anything already on screen (the hero) alone. */}
+            {node && <Reveal>{node}</Reveal>}
+            {index === recentlyViewedAfter && (
+              <Reveal>
+                <RecentlyViewed />
+              </Reveal>
+            )}
           </div>
         ),
       )}

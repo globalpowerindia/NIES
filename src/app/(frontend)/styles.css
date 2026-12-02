@@ -96,6 +96,17 @@
   --animate-offer-in: offer-in 450ms ease-out both;
   --animate-marquee: marquee 40s linear infinite;
   --animate-search-hint: search-hint 3.5s ease-in-out infinite;
+  --animate-cart-bump: cart-bump 450ms ease-out;
+}
+
+/* The header cart icon and its count, each time something is added. */
+@keyframes cart-bump {
+  30% {
+    scale: 1.25;
+  }
+  60% {
+    scale: 0.92;
+  }
 }
 
 @keyframes marquee {
@@ -137,7 +148,8 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-ticker,
   .animate-marquee,
-  .animate-search-hint {
+  .animate-search-hint,
+  .animate-cart-bump {
     animation: none;
   }
 }

@@ -14,11 +14,12 @@ import type { CartView } from '@/lib/storefront/cart'
 
 export type CartToast = { id: number; kind: 'added' | 'notice' | 'error'; message: string }
 
-type State = { loaded: boolean; cart: CartView | null; toast: CartToast | null }
+/** `added` counts successful adds this visit, so the header icon can bounce on each one. */
+type State = { loaded: boolean; cart: CartView | null; toast: CartToast | null; added: number }
 
 // The server render (and the first client render, before hydration) sees this
 // initial state, so markup matches until the cart has loaded.
-const useCartStore = create<State>(() => ({ loaded: false, cart: null, toast: null }))
+const useCartStore = create<State>(() => ({ loaded: false, cart: null, toast: null, added: 0 }))
 const { setState } = useCartStore
 
 let loading: Promise<void> | null = null
@@ -77,6 +78,7 @@ export const addToCart = async (
   { quiet = false }: { quiet?: boolean } = {},
 ): Promise<CartResult> => {
   const result = await send('POST', '/api/cart/items', input)
+  if (result.ok) setState((state) => ({ added: state.added + 1 }))
   if (!quiet || !result.ok) {
     if (!result.ok) showCartToast('error', result.error!)
     else showCartToast(result.notice ? 'notice' : 'added', result.notice ?? 'Added to your cart.')

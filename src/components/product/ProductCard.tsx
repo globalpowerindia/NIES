@@ -1,7 +1,7 @@
 import { ShoppingCart, Star } from 'lucide-react'
-import Image from 'next/image'
 
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
+import { CardImage } from '@/components/product/CardImage'
 import { HoverPrefetchLink } from '@/components/product/HoverPrefetchLink'
 import { WishlistHeart } from '@/components/wishlist/WishlistHeart'
 import { formatCurrency } from '@/lib/money'
@@ -12,6 +12,8 @@ export type ProductCardProps = {
   href: string
   imageUrl: string
   imageAlt: string
+  /** The product's second photo, shown on hover. */
+  hoverImageUrl?: string
   label: string
   category: string
   pricePaise: number
@@ -37,6 +39,7 @@ export const ProductCard = ({
   href,
   imageUrl,
   imageAlt,
+  hoverImageUrl,
   label,
   category,
   pricePaise,
@@ -75,13 +78,7 @@ export const ProductCard = ({
         </div>
 
         <HoverPrefetchLink href={href} className="relative block aspect-square w-full self-center">
-          <Image
-            src={imageUrl}
-            alt={imageAlt}
-            fill
-            sizes="(max-width: 768px) 50vw, 250px"
-            className={cn('object-contain', soldOut && 'opacity-40')}
-          />
+          <CardImage src={imageUrl} alt={imageAlt} hoverSrc={hoverImageUrl} dimmed={soldOut} />
           {soldOut && (
             <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-red-500 px-3 py-0.5 text-body3 whitespace-nowrap text-light-100">
               Out Of Stock
@@ -90,7 +87,7 @@ export const ProductCard = ({
         </HoverPrefetchLink>
 
         {sellOnline && inStock && (
-          <div className="absolute inset-x-4 bottom-4 flex items-center gap-[0.4375rem] opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+          <div className="absolute inset-x-4 bottom-4 flex translate-y-2 items-center gap-[0.4375rem] opacity-0 transition-[opacity,translate] duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 motion-reduce:translate-y-0">
             <AddToCartButton productId={productId} buyNow variant="blue" className="w-[10.9375rem] flex-1">
               Buy Now
             </AddToCartButton>
