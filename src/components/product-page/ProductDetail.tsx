@@ -341,6 +341,11 @@ export const ProductDetail = ({
                         In stock
                       </span>
                     )}
+                    {sellOnline && product.freeDelivery === true && (
+                      <span className="rounded-full bg-green-100 px-2.5 py-1 text-green-400">
+                        Free delivery
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-1">

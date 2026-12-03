@@ -23,6 +23,7 @@ import * as migration_20261104_075401_product_past_sales from './20261104_075401
 import * as migration_20261105_053203_product_content_sections from './20261105_053203_product_content_sections';
 import * as migration_20261110_085655_offer_lines_link_countdown from './20261110_085655_offer_lines_link_countdown';
 import * as migration_20261126_114958_promo_banners from './20261126_114958_promo_banners';
+import * as migration_20261203_063224_product_free_delivery from './20261203_063224_product_free_delivery';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261126_114958_promo_banners.up,
     down: migration_20261126_114958_promo_banners.down,
-    name: '20261126_114958_promo_banners'
+    name: '20261126_114958_promo_banners',
+  },
+  {
+    up: migration_20261203_063224_product_free_delivery.up,
+    down: migration_20261203_063224_product_free_delivery.down,
+    name: '20261203_063224_product_free_delivery'
   },
 ];

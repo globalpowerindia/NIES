@@ -1,4 +1,4 @@
-import { ShoppingCart, Star } from 'lucide-react'
+import { ShoppingCart, Star, Truck } from 'lucide-react'
 
 import { AddToCartButton } from '@/components/cart/AddToCartButton'
 import { CardImage } from '@/components/product/CardImage'
@@ -23,6 +23,8 @@ export type ProductCardProps = {
   inStock?: boolean
   /** False for products sold on enquiry only: no cart buttons, and the enquiry is on the product page. */
   sellOnline?: boolean
+  /** Ships free: shown only on products sold online. */
+  freeDelivery?: boolean
   className?: string
 }
 
@@ -48,6 +50,7 @@ export const ProductCard = ({
   badge,
   inStock = true,
   sellOnline = false,
+  freeDelivery = false,
   className,
 }: ProductCardProps) => {
   const discount = pricePaise > 0 ? discountPercent(pricePaise, mrpPaise) : null
@@ -129,6 +132,12 @@ export const ProductCard = ({
             </span>
           )}
         </div>
+        {sellOnline && freeDelivery && (
+          <span className="flex items-center gap-1 text-[0.75rem] font-medium text-green-400 md:text-body3">
+            <Truck className="size-4" aria-hidden />
+            Free delivery
+          </span>
+        )}
       </div>
 
       <div className="mt-auto flex items-center gap-0 self-start rounded-full">

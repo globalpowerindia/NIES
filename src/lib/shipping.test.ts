@@ -21,6 +21,20 @@ describe('parcelWeightGrams', () => {
   it('counts a variant with no weight at the default', () => {
     expect(parcelWeightGrams([{ weightGrams: null, quantity: 2 }, { weightGrams: 0, quantity: 1 }], 4000)).toBe(12_000)
   })
+
+  it('leaves free-delivery products out, so the rest pay only for their own weight', () => {
+    const lines = [
+      { weightGrams: 6000, quantity: 1, freeDelivery: true },
+      { weightGrams: 1500, quantity: 1 },
+      { weightGrams: null, quantity: 3, freeDelivery: true },
+    ]
+    expect(parcelWeightGrams(lines, 5000)).toBe(1500)
+    expect(shippingFeePaise(rates, parcelWeightGrams(lines, 5000), '32')).toBe(9_900)
+  })
+
+  it('weighs nothing when every product ships free', () => {
+    expect(parcelWeightGrams([{ weightGrams: 6000, quantity: 2, freeDelivery: true }], 5000)).toBe(0)
+  })
 })
 
 describe('shippingFeePaise', () => {
@@ -41,5 +55,10 @@ describe('shippingFeePaise', () => {
 
   it('is free when no slabs are set', () => {
     expect(shippingFeePaise({ ...rates, slabs: [] }, 8000, '32')).toBe(0)
+  })
+
+  it('is free when there is no weight to charge for', () => {
+    expect(shippingFeePaise(rates, 0, '32')).toBe(0)
+    expect(shippingFeePaise(rates, 0, '33')).toBe(0)
   })
 })
