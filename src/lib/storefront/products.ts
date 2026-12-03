@@ -101,6 +101,7 @@ export const toProductCards = async (
             : undefined,
         inStock,
         sellOnline: product.sellOnline === true,
+        freeDelivery: product.freeDelivery === true,
       },
     ]
   })

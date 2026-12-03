@@ -168,6 +168,17 @@ export const Products: CollectionConfig = {
       },
     },
     {
+      name: 'freeDelivery',
+      label: 'Free delivery',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description:
+          'On: this product ships free. Its weight is left out of the delivery charge, so other items in the same order still pay for theirs.',
+      },
+    },
+    {
       name: 'readiness',
       type: 'ui',
       admin: {

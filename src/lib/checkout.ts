@@ -56,7 +56,7 @@ export const shippingRatesOf = (settings: CheckoutSetting): ShippingRates => {
 }
 
 /** What a line needs for the invoice and the parcel, beyond what the cart shows. */
-type LineFacts = { hsnCode: string; gstRateBps: number; weightGrams: number | null }
+type LineFacts = { hsnCode: string; gstRateBps: number; weightGrams: number | null; freeDelivery: boolean }
 
 const loadLineFacts = async (payload: Payload, cart: CartView): Promise<Map<number, LineFacts>> => {
   const variantIds = cart.lines.map((line) => line.variantId)
@@ -75,7 +75,7 @@ const loadLineFacts = async (payload: Payload, cart: CartView): Promise<Map<numb
       where: { id: { in: productIds } },
       pagination: false,
       depth: 0,
-      select: { hsnCode: true, gstRateBps: true },
+      select: { hsnCode: true, gstRateBps: true, freeDelivery: true },
       overrideAccess: true,
     }),
   ])
@@ -88,6 +88,7 @@ const loadLineFacts = async (payload: Payload, cart: CartView): Promise<Map<numb
         hsnCode: tax.get(line.productId)?.hsnCode ?? '8467',
         gstRateBps: tax.get(line.productId)?.gstRateBps ?? DEFAULT_GST_RATE_BPS,
         weightGrams: weight.get(line.variantId) ?? null,
+        freeDelivery: tax.get(line.productId)?.freeDelivery === true,
       },
     ]),
   )
@@ -117,7 +118,11 @@ export const quoteCheckout = async (
   const shipping = rates ?? (await loadShippingRates(payload))
   const facts = await loadLineFacts(payload, cart)
   const weightGrams = parcelWeightGrams(
-    cart.lines.map((line) => ({ weightGrams: facts.get(line.variantId)?.weightGrams, quantity: line.quantity })),
+    cart.lines.map((line) => ({
+      weightGrams: facts.get(line.variantId)?.weightGrams,
+      quantity: line.quantity,
+      freeDelivery: facts.get(line.variantId)?.freeDelivery,
+    })),
     shipping.defaultWeightGrams,
   )
   const fee = shippingFeePaise(shipping, weightGrams, stateCode)

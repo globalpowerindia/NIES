@@ -1,4 +1,4 @@
-import { ShoppingCart, Star } from 'lucide-react'
+import { ShoppingCart, Star, Truck } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -23,6 +23,7 @@ export const CatalogProductCard = (props: ProductCardProps) => {
     badge,
     inStock = true,
     sellOnline = false,
+    freeDelivery = false,
   } = props
   const soldOut = sellOnline && !inStock
   const discounted = pricePaise > 0 && mrpPaise !== undefined && mrpPaise > pricePaise
@@ -103,6 +104,12 @@ export const CatalogProductCard = (props: ProductCardProps) => {
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
             {!sellOnline ? 'Available on enquiry' : inStock ? 'In Stock' : 'Out Of Stock'}
           </span>
+          {sellOnline && freeDelivery && (
+            <span className="flex items-center gap-1 px-1 text-[0.625rem] leading-4 font-medium text-green-400">
+              <Truck className="size-3" aria-hidden />
+              Free delivery
+            </span>
+          )}
           {sellOnline && (
             <div className="flex gap-[0.4375rem]">
               <AddToCartButton

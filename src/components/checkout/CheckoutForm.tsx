@@ -313,7 +313,7 @@ export const CheckoutForm = ({
             <Row label="Items" value={money(quote.subtotalPaise)} />
             {quote.discountPaise > 0 && <Row label={`Coupon${couponCode ? ` ${couponCode}` : ''}`} value={`− ${money(quote.discountPaise)}`} />}
             <Row
-              label={`Delivery (${weightText(quote.weightGrams)})`}
+              label={quote.weightGrams > 0 ? `Delivery (${weightText(quote.weightGrams)})` : 'Delivery'}
               value={
                 quote.deliveryDiscountPaise
                   ? `Free with ${couponCode ?? 'coupon'}`

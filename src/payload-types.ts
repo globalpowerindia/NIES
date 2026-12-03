@@ -358,6 +358,10 @@ export interface Product {
    * On: customers can add it to the cart and pay. Off: they see "Enquire on WhatsApp" instead.
    */
   sellOnline?: boolean | null;
+  /**
+   * On: this product ships free. Its weight is left out of the delivery charge, so other items in the same order still pay for theirs.
+   */
+  freeDelivery?: boolean | null;
   sortOrder?: number | null;
   /**
    * Real sales made outside this website, from your invoices or Tally. Customers see this plus online orders, so use a figure your records prove and keep those records.
@@ -1783,6 +1787,7 @@ export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   status?: T;
   sellOnline?: T;
+  freeDelivery?: T;
   sortOrder?: T;
   pastUnitsSold?: T;
   pastSalesSince?: T;
