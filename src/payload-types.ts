@@ -216,6 +216,10 @@ export interface Category {
    */
   bannerImage?: (number | null) | Media;
   /**
+   * The banner on phones (1080 × 393). Keep the middle clear for the category name. Empty: phones show the wide banner, cropped to its middle.
+   */
+  mobileBannerImage?: (number | null) | Media;
+  /**
    * Leave blank for a top-level category.
    */
   parent?: (number | null) | Category;
@@ -1735,6 +1739,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   description?: T;
   image?: T;
   bannerImage?: T;
+  mobileBannerImage?: T;
   parent?: T;
   deliveryKeralaPaise?: T;
   deliveryOutOfStatePaise?: T;

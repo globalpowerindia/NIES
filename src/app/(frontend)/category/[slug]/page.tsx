@@ -65,7 +65,11 @@ export default async function CategoryPage(props: PageProps<'/category/[slug]'>)
   }
 
   // A sub-category without its own banner borrows the nearest ancestor's.
-  const banner = [category, ...[...ancestors].reverse()].map((node) => mediaOf(node.bannerImage)).find(Boolean) ?? null
+  // The phone banner is borrowed the same way, from the category that gave the wide one.
+  const lineage = [category, ...[...ancestors].reverse()]
+  const source = lineage.find((node) => mediaOf(node.bannerImage))
+  const banner = source ? mediaOf(source.bannerImage)! : null
+  const mobileBanner = source ? (mediaOf(source.mobileBannerImage) ?? null) : null
 
   return (
     <CatalogPage
@@ -73,6 +77,7 @@ export default async function CategoryPage(props: PageProps<'/category/[slug]'>)
       promo={{ kind: 'category', categoryId: category.id }}
       title={category.name}
       banner={banner}
+      mobileBanner={mobileBanner}
       breadcrumbs={[...ancestors.map((node): Crumb => ({ label: node.name, href: href(node) })), { label: category.name }]}
       scopeIds={scopeIds}
       resolveSub={
