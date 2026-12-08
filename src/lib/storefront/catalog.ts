@@ -13,6 +13,7 @@ import type { Category, Product } from '@/payload-types'
 export type CategoryNode = Pick<Category, 'id' | 'name' | 'slug' | 'description'> & {
   parentId?: number
   bannerImage: Category['bannerImage']
+  mobileBannerImage?: Category['mobileBannerImage']
 }
 
 /** Cached across requests; cleared by any catalogue save (see src/lib/revalidate.ts). */
@@ -33,6 +34,7 @@ const loadCategoryNodes = unstable_cache(
       description: doc.description,
       parentId: relId(doc.parent),
       bannerImage: doc.bannerImage,
+      mobileBannerImage: doc.mobileBannerImage,
     }))
   },
   ['category-tree', CACHE_VERSION],

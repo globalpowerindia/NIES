@@ -41,6 +41,16 @@ export const Categories: CollectionConfig = {
       admin: { description: 'Wide banner at the top of the category page (1620 × 300).' },
     },
     {
+      name: 'mobileBannerImage',
+      label: 'Phone banner image',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'The banner on phones (1080 × 393). Keep the middle clear for the category name. Empty: phones show the wide banner, cropped to its middle.',
+      },
+    },
+    {
       name: 'parent',
       type: 'relationship',
       relationTo: 'categories',

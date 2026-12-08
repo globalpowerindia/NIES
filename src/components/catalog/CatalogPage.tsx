@@ -6,6 +6,7 @@ import { getListing } from '@/lib/storefront/catalog'
 import type { MediaInfo } from '@/lib/storefront/content'
 import { getPromoBanners, type PromoTarget } from '@/lib/storefront/promo-banners'
 import { PromoBanner } from '@/components/sections/PromoBanner'
+import { cn } from '@/lib/utils'
 import {
   DEFAULT_PER_PAGE,
   parseListingParams,
@@ -25,6 +26,8 @@ type Props = {
   basePath: string
   title: string
   banner: MediaInfo | null
+  /** Shown below the md breakpoint instead of `banner`, which phones would crop to its middle. */
+  mobileBanner?: MediaInfo | null
   breadcrumbs: Crumb[]
   /** Categories in scope before `?sub=` narrows them; null lists everything. */
   scopeIds: number[] | null
@@ -51,6 +54,7 @@ export const CatalogPage = async ({
   basePath,
   title,
   banner,
+  mobileBanner = null,
   breadcrumbs,
   scopeIds,
   resolveSub,
@@ -97,8 +101,18 @@ export const CatalogPage = async ({
               alt=""
               fill
               priority
-              sizes="(max-width: 1652px) 100vw, 1620px"
-              className="object-cover object-bottom"
+              sizes={mobileBanner ? '(max-width: 767px) 1px, (max-width: 1652px) 100vw, 1620px' : '(max-width: 1652px) 100vw, 1620px'}
+              className={cn('object-cover object-bottom', mobileBanner && 'hidden md:block')}
+            />
+          )}
+          {mobileBanner && (
+            <Image
+              src={mobileBanner.url}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 767px) 100vw, 1px"
+              className="object-cover object-bottom md:hidden"
             />
           )}
           <h1 className="relative px-4 text-center text-h6 font-semibold text-light-100 md:text-h3">{title}</h1>
