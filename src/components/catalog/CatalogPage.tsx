@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -26,7 +26,7 @@ type Props = {
   basePath: string
   title: string
   banner: MediaInfo | null
-  /** Shown below the md breakpoint instead of `banner`, which phones would crop to its middle. */
+  /** Category artwork for screens below the md breakpoint. */
   mobileBanner?: MediaInfo | null
   breadcrumbs: Crumb[]
   /** Categories in scope before `?sub=` narrows them; null lists everything. */
@@ -49,6 +49,17 @@ type Props = {
 
 /** The product column's widest, beside the filters: for picking banner image sizes. */
 const PROMO_WIDTH = 1250
+
+const categoryImageProps = (image: MediaInfo, width: number, height: number) =>
+  getImageProps({
+    src: image.url,
+    alt: '',
+    width: image.width || width,
+    height: image.height || height,
+    sizes: '(max-width: 1652px) 100vw, 1620px',
+    loading: 'eager',
+    fetchPriority: 'high',
+  }).props
 
 export const CatalogPage = async ({
   basePath,
@@ -91,31 +102,28 @@ export const CatalogPage = async ({
     params.inStock ||
     Object.keys(params.specs).length > 0
 
+  const desktopImage = promo?.kind === 'category' && banner ? categoryImageProps(banner, 1620, 300) : null
+  const phoneImage = desktopImage && mobileBanner ? categoryImageProps(mobileBanner, 780, 262) : null
+
   return (
     <main className="bg-light-400 pb-6">
       <div className="container-page flex flex-col gap-[1.3125rem] pt-[0.875rem] md:gap-6 md:pt-6">
-        <div className="relative flex h-[8.1875rem] items-center justify-center overflow-hidden rounded-2xl bg-brand-blue-500 md:h-[18.75rem]">
-          {banner && (
-            <Image
-              src={banner.url}
-              alt=""
-              fill
-              priority
-              sizes={mobileBanner ? '(max-width: 767px) 1px, (max-width: 1652px) 100vw, 1620px' : '(max-width: 1652px) 100vw, 1620px'}
-              className={cn('object-cover object-bottom', mobileBanner && 'hidden md:block')}
-            />
+        <div className={cn(
+          'relative flex items-center justify-center overflow-hidden rounded-2xl bg-brand-blue-500',
+          !desktopImage && 'h-[8.1875rem] md:h-[18.75rem]',
+        )}>
+          {desktopImage ? (
+            <picture className="block w-full">
+              {phoneImage && (
+                <source media="(width < 48rem)" srcSet={phoneImage.srcSet ?? phoneImage.src} sizes={phoneImage.sizes}
+                  width={phoneImage.width} height={phoneImage.height} />
+              )}
+              <img {...desktopImage} alt="" className="block h-auto w-full" />
+            </picture>
+          ) : banner && (
+            <Image src={banner.url} alt="" fill priority sizes="(max-width: 1652px) 100vw, 1620px" className="object-cover object-bottom" />
           )}
-          {mobileBanner && (
-            <Image
-              src={mobileBanner.url}
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 767px) 100vw, 1px"
-              className="object-cover object-bottom md:hidden"
-            />
-          )}
-          <h1 className="relative px-4 text-center text-h6 font-semibold text-light-100 md:text-h3">{title}</h1>
+          <h1 className={cn('px-4 text-center text-h6 font-semibold text-light-100 md:text-h3', desktopImage ? 'absolute' : 'relative')}>{title}</h1>
         </div>
 
         <div className="hidden lg:block"><Breadcrumbs items={breadcrumbs} /></div>
