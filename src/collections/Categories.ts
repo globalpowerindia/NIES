@@ -47,7 +47,7 @@ export const Categories: CollectionConfig = {
       relationTo: 'media',
       admin: {
         description:
-          'The banner on phones (1080 × 393). Keep the middle clear for the category name. Empty: phones show the wide banner, cropped to its middle.',
+          'The banner on phones (780 × 262). Keep the middle clear for the category name. Empty: phones show the full wide banner.',
       },
     },
     {
