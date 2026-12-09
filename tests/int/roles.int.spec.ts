@@ -73,7 +73,27 @@ describe('Editable staff roles', () => {
     expect((await found.json()).status).toBe('DRAFT')
     expect((await rest('PATCH', `products/${product.id}`, token, { name: 'Renamed' })).status).toBe(403)
     expect((await rest('GET', 'orders', token)).status).toBe(403)
-    expect((await rest('GET', 'roles', token)).status).toBe(403)
+  })
+
+  it('shows staff their own role and no other', async () => {
+    const { token, role } = await signedIn({ grants: { products: ['read'] } })
+    const { role: other } = await signedIn({ grants: { orders: ['read'] } })
+
+    const listed = await rest('GET', 'roles', token)
+    expect(listed.status).toBe(200)
+    expect((await listed.json()).docs.map((doc: { id: number }) => doc.id)).toEqual([role.id])
+    expect((await rest('GET', `roles/${other.id}`, token)).status).toBe(404)
+    expect((await rest('PATCH', `roles/${role.id}`, token, { canEditPrices: true })).status).toBe(403)
+  })
+
+  it('gives the admin the full role on /users/me, so its price and variant fields stay editable', async () => {
+    const { token } = await signedIn({ grants: { 'product-variants': ['read', 'update'] }, canEditPrices: true })
+
+    const me = await rest('GET', 'users/me', token)
+    const { user } = await me.json()
+    expect(typeof user.role).toBe('object')
+    expect(user.role.canEditPrices).toBe(true)
+    expect(user.role.grants['product-variants']).toEqual(['read', 'update'])
   })
 
   it('applies a super admin’s change to a role from the very next request', async () => {
