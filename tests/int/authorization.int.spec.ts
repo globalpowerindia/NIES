@@ -146,7 +146,10 @@ describe('Authorization over HTTP', () => {
       const { user, token, role } = await staff('Manager')
       expect((await rest('PATCH', `users/${user.id}`, token, { isSuperAdmin: true })).status).toBe(403)
       expect((await rest('PATCH', `roles/${role!.id}`, token, { grants: { orders: ['read', 'update'] }, canEditPrices: true })).status).toBe(403)
-      expect((await rest('GET', 'roles', token)).status).toBe(403)
+      // They may read their own role (the admin needs it), and no other.
+      const listed = await rest('GET', 'roles', token)
+      expect(listed.status).toBe(200)
+      expect((await listed.json()).docs.map((doc: { id: number }) => doc.id)).toEqual([role!.id])
       expect((await payload.findByID({ collection: 'users', id: user.id, overrideAccess: true })).isSuperAdmin).toBe(false)
     })
 
