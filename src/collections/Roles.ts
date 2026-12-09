@@ -1,7 +1,8 @@
 import { APIError, type CollectionConfig } from 'payload'
 
-import { CAPABILITIES, isSuperAdminUser, sanitiseGrants } from '@/access/permissions'
+import { CAPABILITIES, isSuperAdminUser, sanitiseGrants, staffOf } from '@/access/permissions'
 import { isSuperAdmin } from '@/access/roles'
+import { relId } from '@/lib/relations'
 
 /**
  * Staff roles and what each may do, edited only by super admins; see
@@ -19,7 +20,15 @@ export const Roles: CollectionConfig = {
     hidden: ({ user }) => !isSuperAdminUser(user),
   },
   access: {
-    read: isSuperAdmin,
+    // Staff read their own role, and only theirs. The admin loads the signed-in
+    // user with access checks (`/users/me`, session refresh); without this the
+    // role arrives as a bare id, and the admin treats a Manager as having no
+    // rights: prices and variants turn read-only although the server allows them.
+    read: ({ req }) => {
+      if (isSuperAdminUser(req.user)) return true
+      const roleId = staffOf(req.user) ? relId((req.user as { role?: unknown }).role) : undefined
+      return roleId ? { id: { equals: roleId } } : false
+    },
     create: isSuperAdmin,
     update: isSuperAdmin,
     delete: isSuperAdmin,
