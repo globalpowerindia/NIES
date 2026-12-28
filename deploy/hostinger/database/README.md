@@ -19,6 +19,12 @@ container, or ./restore-test.sh 2 to restore from R2 alone. Increase its 2 GiB
 tmpfs cap if needed. While R2 is unreachable, WAL collects in PGDATA until
 archiving succeeds, so watch disk space.
 
+Alerts: put ALERT_TO=<address> in ~/nies/.backup-alert.local (chmod 600). At
+02:30 server time watch-backup.sh emails it through the site's Resend account
+unless a backup reached every repository in the last two hours. Run
+./watch-backup.sh --test to send a test. It cannot report the VPS itself being
+down.
+
 R2 setup: save BUCKET, ACCOUNT_ID, ACCESS_KEY_ID and SECRET_ACCESS_KEY in
 ~/nies/.r2-backup.local (chmod 600), then run ./offsite.sh once. The token needs
 Object Read & Write on the backup bucket only. Do not use the public media
