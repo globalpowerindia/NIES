@@ -7,6 +7,9 @@ import { getSiteSettings } from '@/lib/storefront/queries'
 
 import './styles.css'
 
+// Read the catalogue at request time while retaining explicit query caches.
+export const revalidate = 0
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()
   return {

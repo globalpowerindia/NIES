@@ -1,0 +1,22 @@
+.banner {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.banner img {
+  display: block;
+  width: 100%;
+  height: clamp(20cqw, 14cqw + 70px, 28cqw);
+  object-fit: cover;
+}
+
+/* Keep the handles of taller equipment inside the panoramic crop. */
+.banner img[data-scene*="pressure-wash"] {
+  object-position: center 30%;
+}
+
+.banner img[data-scene*="vacuum-cleaner"] {
+  min-height: 22cqw;
+  object-position: center 45%;
+}

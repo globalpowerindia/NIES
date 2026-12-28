@@ -1,6 +1,6 @@
 # Hostinger Docker setup
 
-The VPS runs Caddy and the Next.js/Payload app on the same Docker network. Caddy publishes ports 80 and 443 and gets the HTTPS certificate. The app uses port 3000 inside Docker and connects to Neon and R2. A third container runs the database migrations once per release.
+The VPS runs Caddy and the Next.js/Payload app on the same Docker network. Caddy publishes ports 80 and 443 and gets the HTTPS certificate. The app uses port 3000 inside Docker and connects to private PostgreSQL and R2. A third container runs the database migrations once per release.
 
 Releases are built and started by the **Deploy to Hostinger** workflow ([.github/workflows/deploy.yml](../../.github/workflows/deploy.yml)). It builds both images in GitHub Actions, pushes them to GitHub's container registry, copies this directory's `compose.yaml`, `Caddyfile` and `release.sh` to `~/nies` on the VPS, and runs `release.sh` there.
 
@@ -30,9 +30,14 @@ Point the site's hostname at the VPS with an `A` record. Caddy assumes visitors 
 
 ## 3. App settings on the VPS (once, and when they change)
 
-As `deploy`, create `~/nies/.env.app.local` and restrict it (`chmod 600`). Use [.env.example](../../.env.example) as the list: one unquoted `KEY=value` per line, unused optional keys left out. It holds the pooled Neon `DATABASE_URL`, a stable `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (with `https://`), R2, Razorpay, Resend, SMS, Google, Turnstile, Sentry and `CRON_SECRET`. These secrets stay on the VPS; GitHub never sees them.
+As `deploy`, create `~/nies/.env.app.local` and restrict it (`chmod 600`). Use [.env.example](../../.env.example) as the list: one unquoted `KEY=value` per line, unused optional keys left out. It holds the private `DATABASE_URL` (see database setup below), a stable `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` (with `https://`), R2, Razorpay, Resend, SMS, Google, Turnstile, Sentry and `CRON_SECRET`. These secrets stay on the VPS; GitHub never sees them.
 
 After changing it, apply it with `cd ~/nies && docker compose --env-file .env.release.local up -d`.
+
+### Database setup
+
+Use the [database runbook](database/README.md). The database stack is independent
+of app releases. Its external Docker network must exist before deploying.
 
 ## 4. GitHub settings (once)
 
@@ -52,13 +57,10 @@ In the repository, open **Settings → Environments → New environment**, name 
 | Secret | `VPS_USER` | `deploy` |
 | Secret | `VPS_SSH_KEY` | contents of `~/.ssh/nies_actions` (the private key) |
 | Secret | `VPS_KNOWN_HOSTS` | the `ssh-keyscan` output line |
-| Secret | `NEON_API_KEY` | Neon → Account settings → API keys |
-| Variable | `NEON_PROJECT_ID` | Neon → Project settings → General |
 | Variable | `SITE_URL` | `https://<hostname>`, no trailing slash |
 | Variable | `SITE_ALIASES` | optional: other hostnames that redirect to `SITE_URL`, space-separated, e.g. `www.toolshypermarket.com new.toolshypermarket.com`. Each needs a DNS record pointing at the VPS. |
 | Variable | `R2_PUBLIC_URL` | same as on the VPS |
 | Variable | `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | optional, same as on the VPS |
-| Variable | `NEON_DATABASE`, `NEON_ROLE` | only if not `neondb` / `neondb_owner` |
 
 Delete the local copy of the private key once it is saved in GitHub, or keep it in a password manager. Add required reviewers to the environment to control who can deploy.
 
@@ -69,8 +71,8 @@ Delete the local copy of the private key once it is saved in GitHub, or keep it 
 **Actions → Deploy to Hostinger → Run workflow**, pick the branch. The workflow:
 
 1. Builds and pushes the migration image.
-2. Copies the live database to a temporary Neon branch and migrates it, so the build prerenders real catalogue pages with this release's schema.
-3. Builds and pushes the app image, then deletes the temporary branch.
+2. Checks migrations against an empty disposable PostgreSQL service.
+3. Builds and pushes the app image. Storefront pages read live data at request time.
 4. On the VPS, `release.sh` pulls both images, migrates the live database, swaps the app and reloads Caddy.
 5. Checks `<SITE_URL>/api/health`.
 

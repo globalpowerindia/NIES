@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { connection } from 'next/server'
 import type { ReactNode } from 'react'
 
 import { CartToast } from '@/components/cart/CartToast'
@@ -34,6 +35,8 @@ const liveOffers = (offers: SiteSetting['offers']): OfferLine[] => {
 }
 
 export const StorefrontDocument = async ({ children }: { children: ReactNode }) => {
+  // Builds have no production catalogue. Keep the existing per-query caches.
+  await connection()
   const [settings, searchHints, tree] = await Promise.all([
     getSiteSettings(),
     getSearchHints(),

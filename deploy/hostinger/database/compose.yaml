@@ -1,0 +1,45 @@
+name: nies-data
+services:
+  db:
+    build: .
+    image: nies-postgres:18
+    restart: unless-stopped
+    stop_grace_period: 90s
+    shm_size: 256mb
+    mem_limit: 3g
+    # egress lets pgBackRest reach R2. Neither network publishes a port.
+    networks: [private, egress]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin-password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
+    volumes:
+      - data:/var/lib/postgresql
+      - backups:/var/lib/pgbackrest
+      - ./secrets:/run/secrets:ro
+      - ./secrets/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=nies archive-push %p
+      - -c
+      - archive_timeout=300
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nies -d nies"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    logging:
+      driver: local
+networks:
+  private:
+    internal: true
+    name: nies_db_private
+  egress:
+    name: nies_db_egress
+volumes:
+  data:
+  backups:

@@ -15,6 +15,7 @@ import {
   type SortKey,
 } from '@/lib/storefront/listing-params'
 
+import styles from './CategoryBanner.module.css'
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { CatalogFilters, type CategoryFilter } from './CatalogFilters'
 import { CatalogProductCard } from './CatalogProductCard'
@@ -110,7 +111,7 @@ export const CatalogPage = async ({
       <div className="container-page flex flex-col gap-[1.3125rem] pt-[0.875rem] md:gap-6 md:pt-6">
         <div className={cn(
           'relative flex items-center justify-center overflow-hidden rounded-2xl bg-brand-blue-500',
-          !desktopImage && 'h-[8.1875rem] md:h-[18.75rem]',
+          desktopImage ? styles.banner : 'h-[8.1875rem] md:h-[18.75rem]',
         )}>
           {desktopImage ? (
             <picture className="block w-full">
@@ -118,12 +119,12 @@ export const CatalogPage = async ({
                 <source media="(width < 48rem)" srcSet={phoneImage.srcSet ?? phoneImage.src} sizes={phoneImage.sizes}
                   width={phoneImage.width} height={phoneImage.height} />
               )}
-              <img {...desktopImage} alt="" className="block h-auto w-full" />
+              <img {...desktopImage} data-scene={banner?.url} alt="" className="block h-auto w-full" />
             </picture>
           ) : banner && (
             <Image src={banner.url} alt="" fill priority sizes="(max-width: 1652px) 100vw, 1620px" className="object-cover object-bottom" />
           )}
-          <h1 className={cn('px-4 text-center text-h6 font-semibold text-light-100 md:text-h3', desktopImage ? 'absolute' : 'relative')}>{title}</h1>
+          <h1 className={desktopImage ? 'sr-only' : 'relative px-4 text-center text-h6 font-semibold text-light-100 md:text-h3'}>{title}</h1>
         </div>
 
         <div className="hidden lg:block"><Breadcrumbs items={breadcrumbs} /></div>
