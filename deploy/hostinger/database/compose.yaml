@@ -7,7 +7,8 @@ services:
     stop_grace_period: 90s
     shm_size: 256mb
     mem_limit: 3g
-    networks: [private]
+    # egress lets pgBackRest reach R2. Neither network publishes a port.
+    networks: [private, egress]
     environment:
       POSTGRES_PASSWORD_FILE: /run/secrets/admin-password
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
@@ -37,6 +38,8 @@ networks:
   private:
     internal: true
     name: nies_db_private
+  egress:
+    name: nies_db_egress
 volumes:
   data:
   backups:

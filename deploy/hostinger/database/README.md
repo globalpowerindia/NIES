@@ -3,19 +3,27 @@
 Run in ~/nies/database on the VPS. Copy the files here including .dockerignore,
 excluding secrets and logs. Never replace an existing secrets directory.
 Run ./setup.sh once, then ./schedule.sh. Only app and migrate join the private
-network alongside db. No host port is published. Use the nies role for Payload.
+network alongside db. No host port is published. db also joins an egress network
+so pgBackRest can reach R2. Use the nies role for Payload.
 Keep a protected copy of the secrets directory separately from the host,
 especially the pgBackRest encryption key. Never put these files in Git.
 
 Backups run at 01:17 server time, full on Sunday and differential otherwise.
-The last three full sets and dependent backups are retained. PostgreSQL
+Each run writes to this VPS (repository 1, last three full sets kept) and to the
+private R2 bucket (repository 2, last four kept). PostgreSQL
 archives WAL continuously, forcing a segment switch after five minutes of
 activity. Check .last-backup, full.log, diff.log, disk space and
 `docker compose exec -T -u postgres db pgbackrest --stanza=nies info`.
-Run ./restore-test.sh to restore the latest backup in a private temporary
-container. Increase its 2 GiB tmpfs cap if needed. Local backups share the
-VPS failure domain. A separate private offsite repository is still required
-for host loss. Do not use the public media bucket.
+Run ./restore-test.sh to restore the latest VPS backup in a private temporary
+container, or ./restore-test.sh 2 to restore from R2 alone. Increase its 2 GiB
+tmpfs cap if needed. While R2 is unreachable, WAL collects in PGDATA until
+archiving succeeds, so watch disk space.
+
+R2 setup: save BUCKET, ACCOUNT_ID, ACCESS_KEY_ID and SECRET_ACCESS_KEY in
+~/nies/.r2-backup.local (chmod 600), then run ./offsite.sh once. The token needs
+Object Read & Write on the backup bucket only. Do not use the public media
+bucket. secrets/pgbackrest.conf holds the R2 keys and the encryption key: with
+a copy of it, the database can be rebuilt after losing the VPS.
 
 ## Moving the existing site
 
